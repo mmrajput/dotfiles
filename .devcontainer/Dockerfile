@@ -172,7 +172,7 @@ RUN curl -LO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_V
 
 # Install Ansible via pip (latest 2.x stable)
 RUN pip3 install --no-cache-dir --break-system-packages \
-    ansible==10.7.0 \
+    ansible==15.1.0 \
     ansible-core==2.17.7 \
     kubernetes \
     jmespath \
