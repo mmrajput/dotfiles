@@ -50,7 +50,7 @@
     "EDITOR": "nvim"
   },
 
-  "postCreateCommand": "bash /home/${localEnv:CONTAINER_USERNAME:rajput}/.devcontainer/post-create.sh",
+  "postCreateCommand": "bash /home/${localEnv:CONTAINER_USERNAME:rajput}/.devcontainer/post-create.sh && { grep -qxF '[ -f /workspaces/.envrc ] && source /workspaces/.envrc' ~/.bashrc || echo '[ -f /workspaces/.envrc ] && source /workspaces/.envrc' >> ~/.bashrc; }",
 
   "remoteUser": "${localEnv:CONTAINER_USERNAME:rajput}",
 
