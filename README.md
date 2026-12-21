@@ -26,7 +26,7 @@ dotfiles/
 | Tool | Version | Purpose |
 |------|---------|---------|
 | azure-cli | latest (apt) | Azure control plane |
-| terraform | 1.9.5 | IaC runtime (used by Terragrunt) |
+| terraform | 1.17.3 | IaC runtime (used by Terragrunt) |
 | terragrunt | 0.67.6 | IaC orchestration layer |
 | tflint | 0.51.1 | Terraform linter |
 | trivy | 0.52.0 | IaC + container security scanner |
