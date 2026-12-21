@@ -11,8 +11,7 @@ set -euo pipefail
 DEVCONTAINER_ROOT="${DEVCONTAINER_ROOT:-$HOME/dotfiles}"
 STATE_DIR="$HOME/.claude-devcontainer"      # must match the mount in devcontainer.json
 BACKUP_DIR="$HOME/.claude-backups"
-CONTAINER_USER="${CONTAINER_USERNAME:-rajput}"
-CLAUDE_HOME="/home/$CONTAINER_USER/.claude"
+export USER="${USER:-$(id -un)}"            # devcontainer.json names the container user after it
 SNAPSHOT_IMAGE="devcontainer-rollback:latest"
 KEEP_BACKUPS=10
 
@@ -48,6 +47,9 @@ if [ -n "$OLD" ]; then
     fi
 
     echo "💾 2/5 Checking Claude Code state..."
+    # The old container may have been built with a different user name than the new one
+    OLD_USER=$(docker inspect -f '{{.Config.User}}' "$OLD")
+    CLAUDE_HOME="/home/${OLD_USER:-$USER}/.claude"
     OLD_ID=$(docker inspect -f '{{.Id}}' "$OLD")
     MOUNTS=$(docker inspect -f '{{range .Mounts}}{{println .Destination}}{{end}}' "$OLD")
     if grep -qx "$CLAUDE_HOME" <<<"$MOUNTS"; then

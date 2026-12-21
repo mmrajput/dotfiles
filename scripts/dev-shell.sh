@@ -7,6 +7,9 @@
 
 set -e
 
+# devcontainer.json names the container user after the host login
+export USER="${USER:-$(id -un)}"
+
 # dotfiles repo is the canonical home for the container definition
 DEVCONTAINER_ROOT="$HOME/dotfiles"
 

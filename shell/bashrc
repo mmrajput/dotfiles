@@ -71,7 +71,7 @@ RESET='\[\033[0m\]'
 
 # =============================================================================
 # Two-line prompt:
-#   ┌─[rajput@homelab-devcontainer]─[/workspaces/kubernetes-single-cluster]⎈ kubernetes(main)
+#   ┌─[user@homelab-devcontainer]─[/workspaces/kubernetes-single-cluster]⎈ kubernetes(main)
 #   └─$
 # =============================================================================
 

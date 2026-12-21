@@ -1,12 +1,12 @@
 # Infrastructure DevContainer
 # Base: Ubuntu 24.04 LTS
 # Purpose: Isolated CLI environment for Azure and Kubernetes infrastructure
-# User: rajput (UID 1000)
+# User: same name as the host login, passed in by devcontainer.json ("dev" if built without it)
 
 FROM ubuntu:24.04
 
 # Build arguments
-ARG USERNAME=rajput
+ARG USERNAME=dev
 ARG USER_UID=1000
 ARG USER_GID=1000
 
