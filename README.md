@@ -1,111 +1,127 @@
 # dotfiles
 
-Personal developer environment for cloud and homelab infrastructure management.
-Provides a reproducible, containerised CLI environment — clone this repo on any machine, set credentials locally, and start working.
+Portable development environment for Azure, Kubernetes and infrastructure as code.
+It runs as a dev container on WSL, so a new laptop needs only this repo and your logins.
 
-## Structure
+## How it works
 
 ```
-dotfiles/
-├── .devcontainer/
-│   ├── Dockerfile          # Container image definition
-│   ├── devcontainer.json   # Mounts, network, env config
-│   └── post-create.sh      # Runs once after container creation
-├── shell/
-│   └── bashrc              # Shell config: prompt, aliases, kubectl completion
-├── scripts/
-│   └── dev-shell.sh        # Entry point: start container + open login shell
-└── README.md
+WSL (host)                             Dev container
+~/dotfiles          -- builds -->      CLI tools, Claude Code, shell config
+your repos folder   -- mounted -->     /workspaces
+logins and state    -- mounted -->     home directory
 ```
 
-## Tools included
+Tools live in the image. Logins, Claude Code sessions and repositories stay on the host,
+so rebuilding the image does not delete them.
 
-### Azure / IaC
+## Setup on a new machine
 
-| Tool | Version | Purpose |
-|------|---------|---------|
-| azure-cli | latest (apt) | Azure control plane |
-| terraform | 1.9.5 | IaC runtime (used by Terragrunt) |
-| terragrunt | 0.67.6 | IaC orchestration layer |
-| tflint | 0.51.1 | Terraform linter |
-| trivy | 0.52.0 | IaC + container security scanner |
-| checkov | 3.2.0 | IaC policy scanner |
-| gh | 2.50.0 | GitHub CLI (PR workflow) |
+You need:
 
-### Kubernetes
+- WSL2 with Ubuntu
+- Docker, available as `docker` in WSL (Docker Desktop with WSL integration, or Docker Engine)
+- Node.js in WSL and the dev container CLI: `npm install -g @devcontainers/cli`
 
-| Tool | Version | Purpose |
-|------|---------|---------|
-| kubectl | 1.31.4 | Kubernetes CLI (CKA exam version) |
-| kubeadm | 1.31.4 | Cluster bootstrap |
-| helm | 3.16.3 | Kubernetes package manager |
-| argocd | 2.13.2 | GitOps CLI |
-| etcdctl | 3.5.17 | etcd CLI (CKA exam requirement) |
-| crictl | 1.31.1 | Container runtime CLI (CKA exam requirement) |
-| k9s | 0.32.7 | Kubernetes TUI |
-
-### General
-
-| Tool | Version | Purpose |
-|------|---------|---------|
-| yq | 4.44.6 | YAML processor |
-| ansible | 10.7.0 | Infrastructure automation |
-| diagrams | 0.24.4 | Architecture-as-code |
-
-## Setup
-
-### Prerequisites
-
-- WSL2 (Ubuntu)
-- Docker Desktop with WSL2 backend
-- devcontainer CLI: `npm install -g @devcontainers/cli`
-
-### First-time setup
+Then run in WSL:
 
 ```bash
-# Clone dotfiles
-git clone git@github.com:mmrajput/dotfiles.git ~/dotfiles
-
-# Add dcs alias to WSL ~/.bashrc
+git clone https://github.com/mmrajput/dotfiles.git ~/dotfiles
 echo 'alias dcs="bash ~/dotfiles/scripts/dev-shell.sh"' >> ~/.bashrc
 source ~/.bashrc
-
-# Create credential directories that the container will mount
-mkdir -p ~/.azure ~/.kube ~/.config/gh
-
-# Start the container
 dcs
 ```
 
-### Credential setup (once per machine, inside the container)
+The first `dcs` asks which folder holds your cloned repos, then builds the image and opens
+a shell in the container. The container user gets the same name as your WSL user.
+
+Log in once per machine, inside the container:
 
 ```bash
-az login          # Azure — opens browser auth flow
-gh auth login     # GitHub — follow interactive prompts
+az login
+gh auth login
+claude
 ```
 
-Credentials are stored on the WSL host (`~/.azure`, `~/.config/gh`) and mounted read-write into the container. They are never stored in this repo.
+## Daily use
 
-### New machine setup
+| Command (in WSL) | What it does |
+|------------------|--------------|
+| `dcs` | Opens a shell in the container and starts it if needed |
+| `dcs --repos <folder>` | Changes the repos folder, active after the next rebuild |
+| `bash ~/dotfiles/scripts/dev-rebuild.sh` | Rebuilds the image safely |
+
+Your repos are in `/workspaces`. New ones appear there without a rebuild.
+If `/workspaces/.envrc` exists, every new shell loads it.
+
+## Rebuilding the image
+
+Close Claude Code, then run in WSL:
 
 ```bash
-git clone git@github.com:mmrajput/dotfiles.git ~/dotfiles \
-  && mkdir -p ~/.azure ~/.kube ~/.config/gh \
-  && dcs
+bash ~/dotfiles/scripts/dev-rebuild.sh
 ```
 
-## Usage
+The script builds the new image first. It then backs up the Claude Code state, saves the old
+container as `devcontainer-rollback:latest`, replaces it and checks that all sessions are visible.
+If a step before the replacement fails, the old container stays.
 
-```bash
-# Start container and open shell
-dcs
+Do not use "Rebuild Container" in VS Code or `docker rm`: they skip the backup and the snapshot.
+Anything installed by hand in the container is lost on a rebuild, so add it to the Dockerfile.
 
-# All repos are available at /workspaces
-cd /workspaces/kubernetes-single-cluster
-cd /workspaces/another-repo
+## What is stored on the host
+
+| Host path | Content | In the container |
+|-----------|---------|------------------|
+| Folder chosen at the first `dcs` | Repositories | `/workspaces`, writable |
+| `~/.claude-devcontainer` | Claude Code sessions, memory, settings, login | `~/.claude`, writable |
+| `~/.azure` | Azure CLI login | writable |
+| `~/.config` | GitHub CLI login, tool settings, Terraform provider cache | writable |
+| `~/.kube` | Kubeconfig | read-only |
+| `~/.ssh` | SSH keys | read-only |
+| `~/.gitconfig` | Git settings | read-only |
+| `~/.claude-backups` | Last 10 backups of the Claude Code state | not mounted |
+
+Because `~/.kube` is read-only, commands that write to it, such as `az aks get-credentials`,
+do not work inside the container.
+
+## Security
+
+- `~/.claude-devcontainer`, `~/.claude-backups` and the image `devcontainer-rollback:latest`
+  contain login tokens and plaintext session transcripts. Never commit, push or share them.
+- Everything running in the container, including Claude Code, can read the mounted logins and
+  SSH keys. Open only repositories you trust.
+- The repos folder path is saved in `~/.config/dotfiles/repos-dir`, not in this repo.
+
+## Tools
+
+| Area | Tools |
+|------|-------|
+| Azure and IaC | Azure CLI, Terraform, Terragrunt, TFLint, Trivy, Checkov, Ansible |
+| Kubernetes | kubectl, kubeadm, Helm, Argo CD CLI, k9s, etcdctl, crictl |
+| Development | Claude Code, GitHub CLI, Node.js, Python 3, jq, yq, Diagrams |
+
+Versions are not repeated here. They are set in [`.devcontainer/Dockerfile`](.devcontainer/Dockerfile),
+and Renovate checks them every Sunday. Exceptions: Azure CLI, Claude Code, Node.js and a few
+Python libraries follow their latest release or default version at build time.
+Shell aliases are in [`shell/bashrc`](shell/bashrc).
+
+## Repository layout
+
+```
+.devcontainer/
+  Dockerfile           Image: tools and versions
+  devcontainer.json    Mounts, environment, Claude Code and Node.js
+  post-create.sh       Runs once after the container is created
+scripts/
+  dev-shell.sh         The dcs command
+  dev-rebuild.sh       Safe rebuild
+  repos-dir.sh         Asks for and saves the repos folder
+shell/bashrc           Prompt, aliases, completion
+renovate.json          Which versions Renovate updates
+gitignore              Git ignore rules, not active under this name
 ```
 
-## Repos mountpoint
+## License
 
-All repos under `/mnt/d/TechLabs/GitHubRepos` on the WSL host are bind-mounted
-to `/workspaces` inside the container. No rebuild needed when adding new repos.
+[MIT](LICENSE)

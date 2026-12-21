@@ -1,12 +1,12 @@
 # Infrastructure DevContainer
 # Base: Ubuntu 24.04 LTS
 # Purpose: Isolated CLI environment for Azure and Kubernetes infrastructure
-# User: rajput (UID 1000)
+# User: same name as the host login, passed in by devcontainer.json ("dev" if built without it)
 
 FROM ubuntu:24.04
 
 # Build arguments
-ARG USERNAME=rajput
+ARG USERNAME=dev
 ARG USER_UID=1000
 ARG USER_GID=1000
 
@@ -22,8 +22,8 @@ ARG YQ_VERSION=4.44.6
 ARG DIAGRAMS_VERSION=0.24.4
 
 # Azure / IaC tool versions
-ARG TERRAFORM_VERSION=1.9.5
-ARG TERRAGRUNT_VERSION=0.67.6
+ARG TERRAFORM_VERSION=1.17.3
+ARG TERRAGRUNT_VERSION=1.2.4
 ARG TFLINT_VERSION=0.51.1
 ARG TRIVY_VERSION=0.77.0
 ARG GH_VERSION=2.50.0
@@ -181,14 +181,6 @@ RUN pip3 install --no-cache-dir --break-system-packages \
 # Install Diagrams (architecture-as-code for portfolio diagrams)
 RUN pip3 install --no-cache-dir --break-system-packages \
     diagrams==${DIAGRAMS_VERSION}
-
-# Install Neovim (latest stable)
-ARG NEOVIM_VERSION=0.12.1
-RUN curl -fL "https://github.com/neovim/neovim/releases/download/v${NEOVIM_VERSION}/nvim-linux-x86_64.tar.gz" \
-    -o nvim-linux-x86_64.tar.gz \
-    && tar -xzf nvim-linux-x86_64.tar.gz \
-    && install -o root -g root -m 0755 nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim \
-    && rm -rf nvim-linux-x86_64.tar.gz nvim-linux-x86_64
 
 # Enable bash completions
 RUN kubectl completion bash > /etc/bash_completion.d/kubectl \

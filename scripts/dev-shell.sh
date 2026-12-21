@@ -1,14 +1,29 @@
 #!/bin/bash
 # Quick access script for homelab DevContainer
-# Usage: dcs
+# Usage: dcs                    open a shell, start the container if needed
+#        dcs --repos <folder>   change the folder that is mounted at /workspaces
 #
 # Starts the container if not running, then opens a login shell landing at /workspaces
 # Container definition lives in dotfiles repo — independent of any project repo
 
 set -e
 
+# devcontainer.json names the container user after the host login
+export USER="${USER:-$(id -un)}"
+
 # dotfiles repo is the canonical home for the container definition
 DEVCONTAINER_ROOT="$HOME/dotfiles"
+
+# shellcheck source=scripts/repos-dir.sh
+source "$(dirname "${BASH_SOURCE[0]}")/repos-dir.sh"
+if [ "${1:-}" = "--repos" ]; then
+    NEW_DIR=$(check_repos_dir "${2:-}")
+    save_repos_dir "$NEW_DIR"
+    echo "   An existing container keeps its old folder. To switch it, run:"
+    echo "   bash $DEVCONTAINER_ROOT/scripts/dev-rebuild.sh"
+    exit 0
+fi
+load_repos_dir
 
 echo "🚀 Starting homelab DevContainer shell..."
 

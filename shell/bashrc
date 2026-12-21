@@ -12,16 +12,14 @@ complete -o default -F __start_kubectl k
 complete -C /usr/local/bin/terraform terraform
 
 # Editor
-export EDITOR=nvim
-alias vi='nvim'
-alias vim='nvim'
+export EDITOR=vi
 
 # Terraform / Terragrunt aliases
 alias tf=terraform
 alias tg=terragrunt
 alias tgp='terragrunt plan'
 alias tga='terragrunt apply'
-alias tgr='terragrunt run-all'
+alias tgr='terragrunt run --all'
 
 # Terraform provider cache — shared across all stacks, avoids re-downloading on each init
 export TF_PLUGIN_CACHE_DIR="$HOME/.config/terraform/plugin-cache"
@@ -71,7 +69,7 @@ RESET='\[\033[0m\]'
 
 # =============================================================================
 # Two-line prompt:
-#   ┌─[rajput@homelab-devcontainer]─[/workspaces/kubernetes-single-cluster]⎈ kubernetes(main)
+#   ┌─[user@homelab-devcontainer]─[/workspaces/kubernetes-single-cluster]⎈ kubernetes(main)
 #   └─$
 # =============================================================================
 
