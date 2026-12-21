@@ -99,7 +99,7 @@ do not work inside the container.
 |------|-------|
 | Azure and IaC | Azure CLI, Terraform, Terragrunt, TFLint, Trivy, Checkov, Ansible |
 | Kubernetes | kubectl, kubeadm, Helm, Argo CD CLI, k9s, etcdctl, crictl |
-| Development | Claude Code, GitHub CLI, Node.js, Python 3, Neovim, jq, yq, Diagrams |
+| Development | Claude Code, GitHub CLI, Node.js, Python 3, jq, yq, Diagrams |
 
 Versions are not repeated here. They are set in [`.devcontainer/Dockerfile`](.devcontainer/Dockerfile),
 and Renovate checks them every Sunday. Exceptions: Azure CLI, Claude Code, Node.js and a few
