@@ -15,7 +15,8 @@ dotfiles/
 │   └── bashrc              # Shell config: prompt, aliases, kubectl completion
 ├── scripts/
 │   ├── dev-shell.sh        # Entry point: start container + open login shell
-│   └── dev-rebuild.sh      # Safe rebuild: keeps Claude Code sessions and memory
+│   ├── dev-rebuild.sh      # Safe rebuild: keeps Claude Code sessions and memory
+│   └── repos-dir.sh        # Asks once per machine for the repos folder
 └── README.md
 ```
 
@@ -64,19 +65,15 @@ dotfiles/
 ### First-time setup
 
 ```bash
-# Clone dotfiles
 git clone git@github.com:mmrajput/dotfiles.git ~/dotfiles
-
-# Add dcs alias to WSL ~/.bashrc
 echo 'alias dcs="bash ~/dotfiles/scripts/dev-shell.sh"' >> ~/.bashrc
 source ~/.bashrc
-
-# Create credential directories that the container will mount
-mkdir -p ~/.azure ~/.kube ~/.config/gh
-
-# Start the container
 dcs
 ```
+
+The first `dcs` asks which folder holds your cloned repos and saves the answer on this
+machine only. Missing credential folders (`~/.azure`, `~/.kube`, `~/.ssh`, `~/.config`)
+are created before the container starts.
 
 ### Credential setup (once per machine, inside the container)
 
@@ -86,14 +83,6 @@ gh auth login     # GitHub — follow interactive prompts
 ```
 
 Credentials are stored on the WSL host (`~/.azure`, `~/.config/gh`) and mounted read-write into the container. They are never stored in this repo.
-
-### New machine setup
-
-```bash
-git clone git@github.com:mmrajput/dotfiles.git ~/dotfiles \
-  && mkdir -p ~/.azure ~/.kube ~/.config/gh \
-  && dcs
-```
 
 ## Usage
 
@@ -120,14 +109,26 @@ Do not use "Rebuild Container" in VS Code or `docker rm`: they skip the backup a
 |------|---------------|--------------------|
 | Claude Code sessions, memory, settings, login | `~/.claude-devcontainer` | Yes, bind mount |
 | Azure, GitHub and tool configuration | `~/.azure`, `~/.config` | Yes, bind mount |
-| Repositories | `/mnt/d/TechLabs/GitHubRepos` | Yes, bind mount |
+| Repositories | the folder you chose at first start | Yes, bind mount |
 | Anything else in the container home or installed by hand | none | No, add it to the Dockerfile |
 
 The script keeps the last 10 backups in `~/.claude-backups` and the previous container
 as the image `devcontainer-rollback:latest`. All three locations hold login tokens and
 plaintext transcripts: never commit or share them.
 
-## Repos mountpoint
+## Repos folder
 
-All repos under `/mnt/d/TechLabs/GitHubRepos` on the WSL host are bind-mounted
-to `/workspaces` inside the container. No rebuild needed when adding new repos.
+The folder you chose is bind-mounted to `/workspaces`. New repos appear there without a rebuild.
+The path is saved in `~/.config/dotfiles/repos-dir`, never in this repo.
+
+| Machine | Example |
+|---------|---------|
+| New laptop | `~/repos` (default, on the faster WSL filesystem) |
+| Repos on a Windows drive | `/mnt/d/repos` |
+
+To change it:
+
+```bash
+dcs --repos ~/company-repos
+bash ~/dotfiles/scripts/dev-rebuild.sh
+```

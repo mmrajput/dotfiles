@@ -25,6 +25,10 @@ docker info >/dev/null 2>&1 || die "Docker is not running."
 FRESH=no
 [ "${1:-}" != "--fresh" ] || FRESH=yes
 
+# shellcheck source=scripts/repos-dir.sh
+source "$(dirname "${BASH_SOURCE[0]}")/repos-dir.sh"
+load_repos_dir
+
 umask 077
 mkdir -p "$STATE_DIR" "$BACKUP_DIR"
 
