@@ -62,14 +62,6 @@
     {
       "customType": "regex",
       "fileMatch": ["^\\.devcontainer/Dockerfile$"],
-      "matchStrings": ["ARG NEOVIM_VERSION=(?<currentValue>[\\d.]+)"],
-      "depNameTemplate": "neovim/neovim",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.*)$"
-    },
-    {
-      "customType": "regex",
-      "fileMatch": ["^\\.devcontainer/Dockerfile$"],
       "matchStrings": ["ARG DIAGRAMS_VERSION=(?<currentValue>[\\d.]+)"],
       "depNameTemplate": "diagrams",
       "datasourceTemplate": "pypi"
