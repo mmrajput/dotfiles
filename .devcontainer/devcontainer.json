@@ -20,6 +20,9 @@
     }
   },
 
+  // Runs on the host before the container is created: a missing bind source stops the start
+  "initializeCommand": "mkdir -p -m 700 \"$HOME/.claude-devcontainer\"",
+
   "mounts": [
     // All repos mounted at /workspaces — add new repos without rebuilding
     "source=/mnt/d/TechLabs/GitHubRepos,target=/workspaces,type=bind",
@@ -37,7 +40,10 @@
     "source=${localEnv:HOME}/.gitconfig,target=/home/${localEnv:CONTAINER_USERNAME:rajput}/.gitconfig,readonly,type=bind",
 
     // Tool configurations (writable) - k9s, argocd, etc.
-    "source=${localEnv:HOME}/.config,target=/home/${localEnv:CONTAINER_USERNAME:rajput}/.config,type=bind"
+    "source=${localEnv:HOME}/.config,target=/home/${localEnv:CONTAINER_USERNAME:rajput}/.config,type=bind",
+
+    // Claude Code sessions, memory, settings and login — kept on the host so a rebuild cannot delete them
+    "source=${localEnv:HOME}/.claude-devcontainer,target=/home/${localEnv:CONTAINER_USERNAME:rajput}/.claude,type=bind"
   ],
 
   "runArgs": [
@@ -47,6 +53,8 @@
   "containerEnv": {
     "KUBECONFIG": "/home/${localEnv:CONTAINER_USERNAME:rajput}/.kube/config",
     "AZURE_CONFIG_DIR": "/home/${localEnv:CONTAINER_USERNAME:rajput}/.azure",
+    // Moves .claude.json into the mounted directory too (default location is ~/.claude.json)
+    "CLAUDE_CONFIG_DIR": "/home/${localEnv:CONTAINER_USERNAME:rajput}/.claude",
     "EDITOR": "nvim"
   },
 
@@ -54,5 +62,8 @@
 
   "remoteUser": "${localEnv:CONTAINER_USERNAME:rajput}",
 
-  "features": {}
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  }
 }

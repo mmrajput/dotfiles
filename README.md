@@ -14,7 +14,8 @@ dotfiles/
 ├── shell/
 │   └── bashrc              # Shell config: prompt, aliases, kubectl completion
 ├── scripts/
-│   └── dev-shell.sh        # Entry point: start container + open login shell
+│   ├── dev-shell.sh        # Entry point: start container + open login shell
+│   └── dev-rebuild.sh      # Safe rebuild: keeps Claude Code sessions and memory
 └── README.md
 ```
 
@@ -104,6 +105,27 @@ dcs
 cd /workspaces/kubernetes-single-cluster
 cd /workspaces/another-repo
 ```
+
+## Rebuilding the image
+
+Always rebuild with the script, from a WSL terminal:
+
+```bash
+bash ~/dotfiles/scripts/dev-rebuild.sh
+```
+
+Do not use "Rebuild Container" in VS Code or `docker rm`: they skip the backup and the snapshot.
+
+| Data | Host location | Survives a rebuild |
+|------|---------------|--------------------|
+| Claude Code sessions, memory, settings, login | `~/.claude-devcontainer` | Yes, bind mount |
+| Azure, GitHub and tool configuration | `~/.azure`, `~/.config` | Yes, bind mount |
+| Repositories | `/mnt/d/TechLabs/GitHubRepos` | Yes, bind mount |
+| Anything else in the container home or installed by hand | none | No, add it to the Dockerfile |
+
+The script keeps the last 10 backups in `~/.claude-backups` and the previous container
+as the image `devcontainer-rollback:latest`. All three locations hold login tokens and
+plaintext transcripts: never commit or share them.
 
 ## Repos mountpoint
 
