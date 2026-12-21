@@ -56,7 +56,7 @@
     "AZURE_CONFIG_DIR": "/home/${localEnv:USER:dev}/.azure",
     // Moves .claude.json into the mounted directory too (default location is ~/.claude.json)
     "CLAUDE_CONFIG_DIR": "/home/${localEnv:USER:dev}/.claude",
-    "EDITOR": "nano"
+    "EDITOR": "vi"
   },
 
   "postCreateCommand": "bash /home/${localEnv:USER:dev}/.devcontainer/post-create.sh && { grep -qxF '[ -f /workspaces/.envrc ] && source /workspaces/.envrc' ~/.bashrc || echo '[ -f /workspaces/.envrc ] && source /workspaces/.envrc' >> ~/.bashrc; }",

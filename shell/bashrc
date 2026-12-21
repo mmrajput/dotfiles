@@ -12,7 +12,7 @@ complete -o default -F __start_kubectl k
 complete -C /usr/local/bin/terraform terraform
 
 # Editor
-export EDITOR=nano
+export EDITOR=vi
 
 # Terraform / Terragrunt aliases
 alias tf=terraform
