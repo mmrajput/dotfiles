@@ -19,7 +19,7 @@ alias tf=terraform
 alias tg=terragrunt
 alias tgp='terragrunt plan'
 alias tga='terragrunt apply'
-alias tgr='terragrunt run-all'
+alias tgr='terragrunt run --all'
 
 # Terraform provider cache — shared across all stacks, avoids re-downloading on each init
 export TF_PLUGIN_CACHE_DIR="$HOME/.config/terraform/plugin-cache"
